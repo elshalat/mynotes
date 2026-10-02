@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "410695937809",
+    "project_id": "moongrave-9ca4e",
+    "storage_bucket": "moongrave-9ca4e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:410695937809:android:a81df45c517159015be6b0",
+        "android_client_info": {
+          "package_name": "com.MoonGrave.mynotes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCR5muEQLR_GGUlktD4M-pvG0y1XhXjtNc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
