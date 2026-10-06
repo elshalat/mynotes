@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'dart:developer' as devtools show log;
 
 import 'package:mynotes/constants/routes.dart';
+import 'package:mynotes/utilities/show_error_dialog.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -71,10 +72,28 @@ class _LoginViewState extends State<LoginView> {
                   ).pushNamedAndRemoveUntil(notesRoute, (route) => false);
                 }
               } on FirebaseAuthException catch (e) {
-                if (e.code == 'user-not-found') {
-                  devtools.log('User not found');
-                } else if (e.code == 'wrong-password') {
-                  devtools.log('Wrong password');
+                devtools.log(e.code);
+                final message = switch (e.code) {
+                  'invalid-credential' => 'Invalid username and/or password',
+                  'invalid-email' => 'The email typed in incorrect',
+                  'weak-password' =>
+                    'The password must be at least 6 characters long.',
+                  'email-already-in-use' =>
+                    'An account already exists with this email address.',
+                  'too-many-requests' =>
+                    'Too many login attempts. Please try again later.',
+                  'user-disabled' =>
+                    'This user account has been disabled by an administrator.',
+                  'channel-error' =>
+                    'Please enter both your email and password.',
+                  _ => 'Error: ${e.code}',
+                };
+                if (context.mounted) {
+                  await showErrorDialog(context, message);
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  await showErrorDialog(context, e.toString());
                 }
               }
             },
