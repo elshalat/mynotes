@@ -73,7 +73,6 @@ class _RegisterViewState extends State<RegisterView> {
                 }
               } on FirebaseAuthException catch (e) {
                 final message = switch (e.code) {
-                  'invalid-credential' => 'Invalid username and/or password.',
                   'invalid-email' => 'The email typed is incorrect.',
                   'too-many-requests' =>
                     'Too many registration attempts. Please try again later.',

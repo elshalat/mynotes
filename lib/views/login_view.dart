@@ -66,26 +66,27 @@ class _LoginViewState extends State<LoginView> {
                   email: email,
                   password: password,
                 );
+                final user = FirebaseAuth.instance.currentUser;
+                final targetRoute = (user?.emailVerified ?? false)
+                    ? notesRoute
+                    : verifyEmailRoute;
                 if (context.mounted) {
                   Navigator.of(
                     context,
-                  ).pushNamedAndRemoveUntil(notesRoute, (route) => false);
+                  ).pushNamedAndRemoveUntil(targetRoute, (route) => false);
                 }
               } on FirebaseAuthException catch (e) {
-                devtools.log(e.code);
                 final message = switch (e.code) {
                   'invalid-credential' => 'Invalid username and/or password',
                   'invalid-email' => 'The email typed in incorrect',
-                  'weak-password' =>
-                    'The password must be at least 6 characters long.',
-                  'email-already-in-use' =>
-                    'An account already exists with this email address.',
                   'too-many-requests' =>
                     'Too many login attempts. Please try again later.',
                   'user-disabled' =>
                     'This user account has been disabled by an administrator.',
                   'channel-error' =>
                     'Please enter both your email and password.',
+                  'network-request-failed' =>
+                    'Connection failed. Please check your internet and try again.',
                   _ => 'Error: ${e.code}',
                 };
                 if (context.mounted) {
