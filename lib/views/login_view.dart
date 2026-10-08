@@ -1,8 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'dart:developer' as devtools show log;
-
 import 'package:mynotes/constants/routes.dart';
+import 'package:mynotes/services/auth/auth_exceptions.dart';
+import 'package:mynotes/services/auth/auth_service.dart';
+import 'package:mynotes/utilities/show_auth_error_dialog.dart';
 import 'package:mynotes/utilities/show_error_dialog.dart';
 
 class LoginView extends StatefulWidget {
@@ -61,13 +61,11 @@ class _LoginViewState extends State<LoginView> {
             onPressed: () async {
               final email = _email.text;
               final password = _password.text;
+              final auth = AuthService.firebase();
               try {
-                await FirebaseAuth.instance.signInWithEmailAndPassword(
-                  email: email,
-                  password: password,
-                );
-                final user = FirebaseAuth.instance.currentUser;
-                final targetRoute = (user?.emailVerified ?? false)
+                await auth.logIn(email: email, password: password);
+                final user = auth.currentUser;
+                final targetRoute = (user?.isEmailVerified ?? false)
                     ? notesRoute
                     : verifyEmailRoute;
                 if (context.mounted) {
@@ -75,26 +73,16 @@ class _LoginViewState extends State<LoginView> {
                     context,
                   ).pushNamedAndRemoveUntil(targetRoute, (route) => false);
                 }
-              } on FirebaseAuthException catch (e) {
-                final message = switch (e.code) {
-                  'invalid-credential' => 'Invalid username and/or password',
-                  'invalid-email' => 'The email typed in incorrect',
-                  'too-many-requests' =>
-                    'Too many login attempts. Please try again later.',
-                  'user-disabled' =>
-                    'This user account has been disabled by an administrator.',
-                  'channel-error' =>
-                    'Please enter both your email and password.',
-                  'network-request-failed' =>
-                    'Connection failed. Please check your internet and try again.',
-                  _ => 'Error: ${e.code}',
-                };
+              } on AuthException catch (e) {
                 if (context.mounted) {
-                  await showErrorDialog(context, message);
+                  await showAuthErrorDialog(context, e);
                 }
-              } catch (e) {
+              } catch (_) {
                 if (context.mounted) {
-                  await showErrorDialog(context, e.toString());
+                  await showErrorDialog(
+                    context,
+                    'An unexpected error occurred. Please try again.',
+                  );
                 }
               }
             },

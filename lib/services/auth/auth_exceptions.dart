@@ -1,24 +1,23 @@
-class InvalidEmailAuthException implements Exception {}
+sealed class AuthException implements Exception {}
 
-class TooManyReqsAuthException implements Exception {}
+class InvalidEmailAuthException extends AuthException {}
 
-class NetworkFailureAuthException implements Exception {}
+class TooManyReqsAuthException extends AuthException {}
 
-class ChannelErrorAuthException implements Exception {}
+class NetworkFailureAuthException extends AuthException {}
 
-//Login Exceptions
-class InvalidCredAuthException implements Exception {}
+class ChannelErrorAuthException extends AuthException {}
 
-class UserDisabledAuthException implements Exception {}
+class InvalidCredAuthException extends AuthException {}
 
-//Register Exceptions
-class WeakPasswordAuthException implements Exception {}
+class UserDisabledAuthException extends AuthException {}
 
-class EmailInUseAuthException implements Exception {}
+class WeakPasswordAuthException extends AuthException {}
 
-class OperationNotAllowedAuthException implements Exception {}
+class EmailInUseAuthException extends AuthException {}
 
-//Generic Auth Exception
-class GenericAuthException implements Exception {}
+class OperationNotAllowedAuthException extends AuthException {}
 
-class UserNotLoggedInAuthException implements Exception {}
+class GenericAuthException extends AuthException {}
+
+class UserNotLoggedInAuthException extends AuthException {}

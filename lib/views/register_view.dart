@@ -1,8 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'dart:developer' as devtools show log;
-
 import 'package:mynotes/constants/routes.dart';
+import 'package:mynotes/services/auth/auth_exceptions.dart';
+import 'package:mynotes/services/auth/auth_service.dart';
+import 'package:mynotes/utilities/show_auth_error_dialog.dart';
 import 'package:mynotes/utilities/show_error_dialog.dart';
 
 class RegisterView extends StatefulWidget {
@@ -61,39 +61,23 @@ class _RegisterViewState extends State<RegisterView> {
             onPressed: () async {
               final email = _email.text;
               final password = _password.text;
+              final auth = AuthService.firebase();
               try {
-                await FirebaseAuth.instance.createUserWithEmailAndPassword(
-                  email: email,
-                  password: password,
-                );
-                final user = FirebaseAuth.instance.currentUser;
-                await user?.sendEmailVerification();
+                await auth.createUser(email: email, password: password);
+                await auth.sendEmailVerification();
                 if (context.mounted) {
                   Navigator.of(context).pushNamed(verifyEmailRoute);
                 }
-              } on FirebaseAuthException catch (e) {
-                final message = switch (e.code) {
-                  'invalid-email' => 'The email typed is incorrect.',
-                  'too-many-requests' =>
-                    'Too many registration attempts. Please try again later.',
-                  'channel-error' => 'Please fill out all required fields.',
-                  'email-already-in-use' =>
-                    'An account already exists with this email address.',
-                  'weak-password' =>
-                    'The password is too weak. It must be at least 6 characters long.',
-                  'operation-not-allowed' =>
-                    'Email and password registration is currently disabled.',
-                  'network-request-failed' =>
-                    'Connection failed. Please check your internet and try again.',
-                  _ => 'An unexpected error occurred.',
-                };
-
+              } on AuthException catch (e) {
                 if (context.mounted) {
-                  await showErrorDialog(context, message);
+                  await showAuthErrorDialog(context, e);
                 }
-              } catch (e) {
+              } catch (_) {
                 if (context.mounted) {
-                  await showErrorDialog(context, e.toString());
+                  await showErrorDialog(
+                    context,
+                    'An unexpected error occurred. Please try again.',
+                  );
                 }
               }
             },

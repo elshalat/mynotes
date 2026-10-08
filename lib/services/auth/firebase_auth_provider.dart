@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:mynotes/firebase_options.dart';
 import 'package:mynotes/services/auth/auth_exceptions.dart';
 import 'package:mynotes/services/auth/auth_user.dart';
 import 'package:mynotes/services/auth/auth_provider.dart';
@@ -23,15 +24,15 @@ class FirebaseAuthProvider implements AuthProvider {
         throw UserNotLoggedInAuthException();
       }
     } on FirebaseException catch (e) {
-      final message = switch (e.code) {
-        'invalid-email' => throw InvalidEmailAuthException(),
-        'too-many-requests' => throw TooManyReqsAuthException(),
-        'channel-error' => throw ChannelErrorAuthException(),
-        'email-already-in-use' => throw EmailInUseAuthException(),
-        'weak-password' => throw WeakPasswordAuthException(),
-        'operation-not-allowed' => throw OperationNotAllowedAuthException(),
-        'network-request-failed' => throw NetworkFailureAuthException(),
-        _ => throw GenericAuthException(),
+      throw switch (e.code) {
+        'invalid-email' => InvalidEmailAuthException(),
+        'too-many-requests' => TooManyReqsAuthException(),
+        'channel-error' => ChannelErrorAuthException(),
+        'email-already-in-use' => EmailInUseAuthException(),
+        'weak-password' => WeakPasswordAuthException(),
+        'operation-not-allowed' => OperationNotAllowedAuthException(),
+        'network-request-failed' => NetworkFailureAuthException(),
+        _ => GenericAuthException(),
       };
     } catch (_) {
       throw GenericAuthException();
@@ -65,14 +66,14 @@ class FirebaseAuthProvider implements AuthProvider {
         throw UserNotLoggedInAuthException();
       }
     } on FirebaseAuthException catch (e) {
-      final message = switch (e.code) {
-        'invalid-credential' => throw InvalidCredAuthException(),
-        'invalid-email' => throw InvalidEmailAuthException(),
-        'too-many-requests' => throw TooManyReqsAuthException(),
-        'user-disabled' => throw UserDisabledAuthException(),
-        'channel-error' => throw ChannelErrorAuthException(),
-        'network-request-failed' => throw NetworkFailureAuthException(),
-        _ => throw GenericAuthException(),
+      throw switch (e.code) {
+        'invalid-credential' => InvalidCredAuthException(),
+        'invalid-email' => InvalidEmailAuthException(),
+        'too-many-requests' => TooManyReqsAuthException(),
+        'user-disabled' => UserDisabledAuthException(),
+        'channel-error' => ChannelErrorAuthException(),
+        'network-request-failed' => NetworkFailureAuthException(),
+        _ => GenericAuthException(),
       };
     } catch (_) {
       throw GenericAuthException();
@@ -93,9 +94,31 @@ class FirebaseAuthProvider implements AuthProvider {
   Future<void> sendEmailVerification() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      await user.sendEmailVerification();
+      try {
+        await user.sendEmailVerification();
+      } on FirebaseAuthException catch (e) {
+        switch (e.code) {
+          case 'too-many-requests':
+            throw TooManyReqsAuthException();
+          case 'user-disabled':
+            throw UserDisabledAuthException();
+          case 'network-request-failed':
+            throw NetworkFailureAuthException();
+          default:
+            throw GenericAuthException();
+        }
+      } catch (_) {
+        throw GenericAuthException();
+      }
     } else {
       throw UserNotLoggedInAuthException();
     }
+  }
+
+  @override
+  Future<void> initialize() async {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   }
 }
