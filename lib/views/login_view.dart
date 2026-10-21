@@ -45,7 +45,6 @@ class _LoginViewState extends State<LoginView> {
             controller: _email,
             enableSuggestions: false,
             autocorrect: false,
-            keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(hintText: 'Enter your Email here'),
           ),
           TextField(
