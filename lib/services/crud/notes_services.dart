@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:mynotes/extentions/list/filter.dart';
 import 'package:mynotes/services/crud/curd_exceptions.dart';
