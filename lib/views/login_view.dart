@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynotes/constants/routes.dart';
 import 'package:mynotes/services/auth/auth_exceptions.dart';
-import 'package:mynotes/services/auth/auth_service.dart';
+import 'package:mynotes/services/auth/bloc/auth_bloc.dart';
+import 'package:mynotes/services/auth/bloc/auth_event.dart';
 import 'package:mynotes/utilities/dialogs/show_auth_error_dialog.dart';
 import 'package:mynotes/utilities/dialogs/error_dialog.dart';
 
@@ -60,18 +62,8 @@ class _LoginViewState extends State<LoginView> {
             onPressed: () async {
               final email = _email.text;
               final password = _password.text;
-              final auth = AuthService.firebase();
               try {
-                await auth.logIn(email: email, password: password);
-                final user = auth.currentUser;
-                final targetRoute = (user?.isEmailVerified ?? false)
-                    ? notesRoute
-                    : verifyEmailRoute;
-                if (context.mounted) {
-                  Navigator.of(
-                    context,
-                  ).pushNamedAndRemoveUntil(targetRoute, (route) => false);
-                }
+                context.read<AuthBloc>().add(AuthEventLogIn(email, password));
               } on AuthException catch (e) {
                 if (context.mounted) {
                   await showAuthErrorDialog(context, e);
