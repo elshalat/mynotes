@@ -4,7 +4,7 @@ import 'package:mynotes/constants/routes.dart';
 import 'package:mynotes/services/auth/auth_exceptions.dart';
 import 'package:mynotes/services/auth/bloc/auth_bloc.dart';
 import 'package:mynotes/services/auth/bloc/auth_event.dart';
-import 'package:mynotes/utilities/dialogs/show_auth_error_dialog.dart';
+import 'package:mynotes/services/auth/bloc/auth_state.dart';
 import 'package:mynotes/utilities/dialogs/error_dialog.dart';
 
 class LoginView extends StatefulWidget {
@@ -58,26 +58,55 @@ class _LoginViewState extends State<LoginView> {
               hintText: 'Enter your password here',
             ),
           ),
-          TextButton(
-            onPressed: () async {
-              final email = _email.text;
-              final password = _password.text;
-              try {
-                context.read<AuthBloc>().add(AuthEventLogIn(email, password));
-              } on AuthException catch (e) {
-                if (context.mounted) {
-                  await showAuthErrorDialog(context, e);
-                }
-              } catch (_) {
-                if (context.mounted) {
+          BlocListener<AuthBloc, AuthState>(
+            listener: (context, state) async {
+              if (state is AuthStateLoggedOut) {
+                if (state.exception is InvalidCredAuthException) {
                   await showErrorDialog(
                     context,
-                    'An unexpected error occurred. Please try again.',
+                    'Invalid email and/or password.',
+                  );
+                } else if (state.exception is InvalidEmailAuthException) {
+                  await showErrorDialog(
+                    context,
+                    'The email address is invalid.',
+                  );
+                } else if (state.exception is TooManyReqsAuthException) {
+                  await showErrorDialog(
+                    context,
+                    'Too many attempts. Please try again later.',
+                  );
+                } else if (state.exception is UserDisabledAuthException) {
+                  await showErrorDialog(
+                    context,
+                    'This user account has been disabled by an administrator.',
+                  );
+                } else if (state.exception is ChannelErrorAuthException) {
+                  await showErrorDialog(
+                    context,
+                    'Please enter both your email and password.',
+                  );
+                } else if (state.exception is NetworkFailureAuthException) {
+                  await showErrorDialog(
+                    context,
+                    'Connection failed. Please check your internet and try again.',
+                  );
+                } else if (state.exception is GenericAuthException) {
+                  await showErrorDialog(
+                    context,
+                    'An unexpected authentication error occurred.',
                   );
                 }
               }
             },
-            child: const Text('Login'),
+            child: TextButton(
+              onPressed: () async {
+                final email = _email.text;
+                final password = _password.text;
+                context.read<AuthBloc>().add(AuthEventLogIn(email, password));
+              },
+              child: const Text('Login'),
+            ),
           ),
           TextButton(
             onPressed: () {
