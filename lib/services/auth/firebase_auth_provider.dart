@@ -121,4 +121,32 @@ class FirebaseAuthProvider implements AuthProvider {
       options: DefaultFirebaseOptions.currentPlatform,
     );
   }
+
+  @override
+  Future<void> sendPasswordReset({required String toEmail}) async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: toEmail);
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'invalid-email':
+          throw InvalidEmailAuthException();
+        case 'missing-android-pkg-name':
+          throw MissingAndroidPkgNameAuthException();
+        case 'missing-continue-uri':
+          throw MissingContinueUriAuthException();
+        case 'missing-ios-bundle-id':
+          throw MissingIosBundleIdAuthException();
+        case 'invalid-continue-uri':
+          throw InvalidContinueUriAuthException();
+        case 'unauthorized-continue-uri':
+          throw UnauthorizedContinueUriAuthException();
+        case 'user-not-found':
+          throw UserNotFoundAuthException();
+        default:
+          throw GenericAuthException();
+      }
+    } catch (_) {
+      throw GenericAuthException();
+    }
+  }
 }

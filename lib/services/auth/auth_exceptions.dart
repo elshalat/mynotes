@@ -21,3 +21,15 @@ class OperationNotAllowedAuthException extends AuthException {}
 class GenericAuthException extends AuthException {}
 
 class UserNotLoggedInAuthException extends AuthException {}
+
+class UserNotFoundAuthException extends AuthException {}
+
+class MissingAndroidPkgNameAuthException extends AuthException {}
+
+class MissingContinueUriAuthException extends AuthException {}
+
+class MissingIosBundleIdAuthException extends AuthException {}
+
+class InvalidContinueUriAuthException extends AuthException {}
+
+class UnauthorizedContinueUriAuthException extends AuthException {}
