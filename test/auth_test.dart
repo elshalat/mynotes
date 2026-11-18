@@ -1,6 +1,9 @@
 import 'package:mynotes/services/auth/auth_exceptions.dart';
 import 'package:mynotes/services/auth/auth_provider.dart';
 import 'package:mynotes/services/auth/auth_user.dart';
+import 'package:mynotes/services/auth/bloc/auth_bloc.dart';
+import 'package:mynotes/services/auth/bloc/auth_event.dart';
+import 'package:mynotes/services/auth/bloc/auth_state.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -56,6 +59,41 @@ void main() {
       expect(user, isNotNull);
     });
   });
+
+  test('Unverified login ends in the verification state', () async {
+    final provider = MockAuthProvider();
+    await provider.initialize();
+    final bloc = AuthBloc(provider);
+
+    final expectedStates = expectLater(
+      bloc.stream,
+      emitsInOrder([
+        isA<AuthStateLoggedOut>(),
+        isA<AuthStateNeedsVerification>(),
+      ]),
+    );
+
+    bloc.add(const AuthEventLogIn('email', 'password'));
+    await expectedStates;
+    expect(bloc.state, isA<AuthStateNeedsVerification>());
+    await bloc.close();
+  });
+
+  test('Google sign-in ends in the logged-in state', () async {
+    final provider = MockAuthProvider();
+    await provider.initialize();
+    final bloc = AuthBloc(provider);
+
+    final expectedStates = expectLater(
+      bloc.stream,
+      emitsInOrder([isA<AuthStateLoggedOut>(), isA<AuthStateLoggedIn>()]),
+    );
+
+    bloc.add(const AuthEventGoogleSignIn());
+    await expectedStates;
+    expect(bloc.state, isA<AuthStateLoggedIn>());
+    await bloc.close();
+  });
 }
 
 class NotInitializedException implements Exception {}
@@ -87,6 +125,18 @@ class MockAuthProvider implements AuthProvider {
     );
     _user = user;
     return Future.value(user);
+  }
+
+  @override
+  Future<AuthUser?> signInWithGoogle() async {
+    if (!isInitialized) throw NotInitializedException();
+    const user = AuthUser(
+      id: 'google_id',
+      email: 'google@example.com',
+      isEmailVerified: true,
+    );
+    _user = user;
+    return user;
   }
 
   @override

@@ -12,7 +12,20 @@
           "package_name": "com.MoonGrave.mynotes"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "410695937809-johrtspgrggb4e026gtnms9v98ddd1aq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.MoonGrave.mynotes",
+            "certificate_hash": "1080e9913a8cebde846166c9bd0ab48c611fd8b7"
+          }
+        },
+        {
+          "client_id": "410695937809-mqnfap49v7pp1u3encfggmaqpjc9eplu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCR5muEQLR_GGUlktD4M-pvG0y1XhXjtNc"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "410695937809-mqnfap49v7pp1u3encfggmaqpjc9eplu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "410695937809-5d4mukkqepubf6331tuik0647rssbuaa.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.MoonGrave.mynotes"
+              }
+            }
+          ]
         }
       }
     }

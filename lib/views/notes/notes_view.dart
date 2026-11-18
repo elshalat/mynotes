@@ -9,6 +9,7 @@ import 'package:mynotes/services/cloud/cloud_note.dart';
 import 'package:mynotes/services/cloud/firebase_cloud_storage.dart';
 import 'package:mynotes/utilities/dialogs/logout_dialog.dart';
 import 'package:mynotes/views/notes/notes_list_view.dart';
+import 'package:mynotes/widgets/my_notes_app_bar.dart';
 
 class NotesView extends StatefulWidget {
   const NotesView({super.key});
@@ -30,11 +31,8 @@ class _NotesViewState extends State<NotesView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Your Notes'),
-        backgroundColor: Colors.blue,
-        elevation: 4,
-        shadowColor: Colors.black.withValues(alpha: 0.5),
+      appBar: MyNotesAppBar(
+        title: 'Your Notes',
         actions: [
           IconButton(
             onPressed: () {

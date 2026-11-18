@@ -3,10 +3,16 @@ import 'package:mynotes/firebase_options.dart';
 import 'package:mynotes/services/auth/auth_exceptions.dart';
 import 'package:mynotes/services/auth/auth_user.dart';
 import 'package:mynotes/services/auth/auth_provider.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_auth/firebase_auth.dart'
-    show FirebaseAuth, FirebaseAuthException;
+    show FirebaseAuth, FirebaseAuthException, GoogleAuthProvider;
 
 class FirebaseAuthProvider implements AuthProvider {
+  Future<void>? _googleSignInInitialization;
+
+  Future<void> _initializeGoogleSignIn() =>
+      _googleSignInInitialization ??= GoogleSignIn.instance.initialize();
+
   @override
   Future<AuthUser> createUser({
     required String email,
@@ -81,10 +87,70 @@ class FirebaseAuthProvider implements AuthProvider {
   }
 
   @override
+  Future<AuthUser?> signInWithGoogle() async {
+    try {
+      await _initializeGoogleSignIn();
+      final googleUser = await GoogleSignIn.instance.authenticate();
+      final idToken = googleUser.authentication.idToken;
+      if (idToken == null) {
+        throw GenericAuthException();
+      }
+
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      final userCredential = await FirebaseAuth.instance.signInWithCredential(
+        credential,
+      );
+      final user = userCredential.user;
+      if (user == null) {
+        throw UserNotLoggedInAuthException();
+      }
+      return AuthUser.fromFirebase(user);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+          e.code == GoogleSignInExceptionCode.providerConfigurationError) {
+        throw GoogleSignInConfigurationAuthException(
+          e.description ?? 'Check the Google OAuth client configuration.',
+        );
+      }
+      throw GenericAuthException();
+    } on FirebaseAuthException catch (e) {
+      throw switch (e.code) {
+        'invalid-credential' => GoogleSignInConfigurationAuthException(
+          e.message ?? 'Firebase rejected the Google credential.',
+        ),
+        'operation-not-allowed' => OperationNotAllowedAuthException(),
+        'too-many-requests' => TooManyReqsAuthException(),
+        'user-disabled' => UserDisabledAuthException(),
+        'network-request-failed' => NetworkFailureAuthException(),
+        _ => GenericAuthException(),
+      };
+    } on AuthException {
+      rethrow;
+    } catch (_) {
+      throw GenericAuthException();
+    }
+  }
+
+  @override
   Future<void> logOut() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      FirebaseAuth.instance.signOut();
+      final isGoogleUser = user.providerData.any(
+        (provider) => provider.providerId == GoogleAuthProvider.PROVIDER_ID,
+      );
+      if (isGoogleUser) {
+        try {
+          await _initializeGoogleSignIn();
+          await GoogleSignIn.instance.signOut();
+        } on Exception {
+          await FirebaseAuth.instance.signOut();
+          throw GenericAuthException();
+        }
+      }
+      await FirebaseAuth.instance.signOut();
     } else {
       throw UserNotLoggedInAuthException();
     }

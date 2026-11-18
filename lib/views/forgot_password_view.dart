@@ -4,6 +4,7 @@ import 'package:mynotes/services/auth/bloc/auth_bloc.dart';
 import 'package:mynotes/services/auth/bloc/auth_event.dart';
 import 'package:mynotes/services/auth/bloc/auth_state.dart';
 import 'package:mynotes/utilities/dialogs/error_dialog.dart';
+import 'package:mynotes/widgets/my_notes_app_bar.dart';
 import 'package:mynotes/utilities/dialogs/password_reset_email_sent_dialog.dart';
 
 class ForgotPasswordView extends StatefulWidget {
@@ -45,12 +46,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Forgot Password'),
-          backgroundColor: Colors.blue,
-          elevation: 4,
-          shadowColor: Colors.black.withValues(alpha: 0.5),
-        ),
+        appBar: const MyNotesAppBar(title: 'Forgot Password'),
         body: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(

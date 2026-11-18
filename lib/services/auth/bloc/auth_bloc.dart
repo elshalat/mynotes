@@ -89,14 +89,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       try {
         final user = await provider.logIn(email: email, password: password);
         if (!user.isEmailVerified) {
-          emit(const AuthStateLoggedOut(exception: null, isLoading: false));
           emit(const AuthStateNeedsVerification(isLoading: false));
         } else {
-          emit(const AuthStateLoggedOut(exception: null, isLoading: false));
           emit(AuthStateLoggedIn(user: user, isLoading: false));
         }
-
-        emit(AuthStateLoggedIn(user: user, isLoading: false));
+      } on Exception catch (e) {
+        emit(AuthStateLoggedOut(exception: e, isLoading: false));
+      }
+    });
+    on<AuthEventGoogleSignIn>((event, emit) async {
+      emit(
+        const AuthStateLoggedOut(
+          exception: null,
+          isLoading: true,
+          loadingText: 'Signing in with Google',
+        ),
+      );
+      try {
+        final user = await provider.signInWithGoogle();
+        if (user == null) {
+          emit(const AuthStateLoggedOut(exception: null, isLoading: false));
+        } else if (user.isEmailVerified) {
+          emit(AuthStateLoggedIn(user: user, isLoading: false));
+        } else {
+          emit(const AuthStateNeedsVerification(isLoading: false));
+        }
       } on Exception catch (e) {
         emit(AuthStateLoggedOut(exception: e, isLoading: false));
       }

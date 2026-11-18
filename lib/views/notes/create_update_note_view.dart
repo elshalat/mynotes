@@ -5,6 +5,7 @@ import 'package:mynotes/services/cloud/firebase_cloud_storage.dart';
 import 'package:mynotes/utilities/dialogs/cannot_share_empty_note_dialog.dart';
 import 'package:mynotes/utilities/generics/get_arguments.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:mynotes/widgets/my_notes_app_bar.dart';
 
 class CreateUpdateNoteView extends StatefulWidget {
   const CreateUpdateNoteView({super.key});
@@ -94,11 +95,8 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('New Note'),
-        backgroundColor: Colors.blue,
-        elevation: 4,
-        shadowColor: Colors.black.withValues(alpha: 0.5),
+      appBar: MyNotesAppBar(
+        title: 'New Note',
         actions: [
           IconButton(
             onPressed: () async {

@@ -20,6 +20,12 @@ class OperationNotAllowedAuthException extends AuthException {}
 
 class GenericAuthException extends AuthException {}
 
+class GoogleSignInConfigurationAuthException extends AuthException {
+  final String description;
+
+  GoogleSignInConfigurationAuthException(this.description);
+}
+
 class UserNotLoggedInAuthException extends AuthException {}
 
 class UserNotFoundAuthException extends AuthException {}

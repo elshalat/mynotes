@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynotes/services/auth/auth_exceptions.dart';
@@ -5,6 +6,7 @@ import 'package:mynotes/services/auth/bloc/auth_bloc.dart';
 import 'package:mynotes/services/auth/bloc/auth_event.dart';
 import 'package:mynotes/services/auth/bloc/auth_state.dart';
 import 'package:mynotes/utilities/dialogs/error_dialog.dart';
+import 'package:mynotes/widgets/my_notes_app_bar.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -60,6 +62,17 @@ class _LoginViewState extends State<LoginView> {
               context,
               'Connection failed. Please check your internet and try again.',
             );
+          } else if (state.exception
+              case GoogleSignInConfigurationAuthException(:final description)) {
+            await showErrorDialog(
+              context,
+              'Google sign-in configuration failed: $description',
+            );
+          } else if (state.exception is OperationNotAllowedAuthException) {
+            await showErrorDialog(
+              context,
+              'Google sign-in is disabled in Firebase Authentication. Enable the Google provider in the Firebase console.',
+            );
           } else if (state.exception is GenericAuthException) {
             await showErrorDialog(
               context,
@@ -69,12 +82,7 @@ class _LoginViewState extends State<LoginView> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Login'),
-          backgroundColor: Colors.blue,
-          elevation: 4,
-          shadowColor: Colors.black.withValues(alpha: 0.5),
-        ),
+        appBar: const MyNotesAppBar(title: 'Login'),
         body: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -105,6 +113,16 @@ class _LoginViewState extends State<LoginView> {
                 },
                 child: const Text('Login'),
               ),
+              if (!kIsWeb &&
+                  (defaultTargetPlatform == TargetPlatform.android ||
+                      defaultTargetPlatform == TargetPlatform.iOS))
+                OutlinedButton.icon(
+                  onPressed: () {
+                    context.read<AuthBloc>().add(const AuthEventGoogleSignIn());
+                  },
+                  icon: const Icon(Icons.login),
+                  label: const Text('Continue with Google'),
+                ),
               TextButton(
                 onPressed: () {
                   context.read<AuthBloc>().add(const AuthEventShouldRegister());
