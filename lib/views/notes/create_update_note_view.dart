@@ -110,6 +110,12 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
             },
             icon: const Icon(Icons.share),
           ),
+          IconButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            icon: const Icon(Icons.check),
+          ),
         ],
       ),
       body: FutureBuilder(
@@ -127,7 +133,7 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
                 ),
               );
             default:
-              return const CircularProgressIndicator();
+              return Center(child: const CircularProgressIndicator());
           }
         },
       ),

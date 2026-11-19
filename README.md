@@ -12,7 +12,7 @@ MyNotes is a cross-platform Flutter application for creating, editing, deleting,
 - Create and edit notes
 - Delete notes
 - Real-time note synchronization
-- Share note content
+- Share note content with others
 - Loading overlays and authentication error dialogs
 - Notes isolated by Firebase user ID
 
@@ -25,6 +25,7 @@ MyNotes is a cross-platform Flutter application for creating, editing, deleting,
 - Cloud Firestore
 - Equatable
 - Flutter Test
+- Integration Test
 
 ## Architecture
 

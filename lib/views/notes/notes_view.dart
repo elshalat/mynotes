@@ -34,12 +34,6 @@ class _NotesViewState extends State<NotesView> {
       appBar: MyNotesAppBar(
         title: 'Your Notes',
         actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.of(context).pushNamed(createUpdateNoteRoute);
-            },
-            icon: const Icon(Icons.add),
-          ),
           PopupMenuButton<MenuAction>(
             onSelected: (value) async {
               switch (value) {
@@ -80,12 +74,26 @@ class _NotesViewState extends State<NotesView> {
                   },
                 );
               } else {
-                return CircularProgressIndicator();
+                return Center(child: CircularProgressIndicator());
               }
             default:
-              return CircularProgressIndicator();
+              return Center(child: CircularProgressIndicator());
           }
         },
+      ),
+      floatingActionButton: Theme(
+        data: Theme.of(context).copyWith(
+          floatingActionButtonTheme: const FloatingActionButtonThemeData(
+            sizeConstraints: BoxConstraints.tightFor(width: 75, height: 75),
+          ),
+        ),
+        child: FloatingActionButton(
+          onPressed: () {
+            Navigator.of(context).pushNamed(createUpdateNoteRoute);
+          },
+          tooltip: 'Create note',
+          child: const Icon(Icons.add, size: 36),
+        ),
       ),
     );
   }
