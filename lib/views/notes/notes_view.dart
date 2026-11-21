@@ -9,10 +9,13 @@ import 'package:mynotes/services/cloud/cloud_note.dart';
 import 'package:mynotes/services/cloud/firebase_cloud_storage.dart';
 import 'package:mynotes/utilities/dialogs/logout_dialog.dart';
 import 'package:mynotes/views/notes/notes_list_view.dart';
+import 'package:mynotes/views/settings_view.dart';
 import 'package:mynotes/widgets/my_notes_app_bar.dart';
 
 class NotesView extends StatefulWidget {
-  const NotesView({super.key});
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+
+  const NotesView({super.key, required this.onThemeModeChanged});
 
   @override
   State<NotesView> createState() => _NotesViewState();
@@ -20,12 +23,23 @@ class NotesView extends StatefulWidget {
 
 class _NotesViewState extends State<NotesView> {
   late final FirebaseCloudStorage _notesService;
+  late final Stream<Iterable<CloudNote>> _allNotes;
+  bool _isGridView = false;
   String get userId => AuthService.firebase().currentUser!.id;
 
   @override
   void initState() {
     _notesService = FirebaseCloudStorage();
+    _allNotes = _notesService.allNotes(ownerUserId: userId);
     super.initState();
+  }
+
+  Future<void> _switchAccount() async {
+    final shouldLogout = await showLogOutDialog(context);
+    if (shouldLogout && mounted) {
+      Navigator.of(context).pop();
+      context.read<AuthBloc>().add(const AuthEventLogOut());
+    }
   }
 
   @override
@@ -34,9 +48,27 @@ class _NotesViewState extends State<NotesView> {
       appBar: MyNotesAppBar(
         title: 'Your Notes',
         actions: [
+          IconButton(
+            onPressed: () {
+              setState(() {
+                _isGridView = !_isGridView;
+              });
+            },
+            icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view),
+          ),
           PopupMenuButton<MenuAction>(
             onSelected: (value) async {
               switch (value) {
+                case MenuAction.settings:
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => SettingsView(
+                        email: AuthService.firebase().currentUser!.email,
+                        onThemeModeChanged: widget.onThemeModeChanged,
+                        onSwitchAccount: _switchAccount,
+                      ),
+                    ),
+                  );
                 case MenuAction.logout:
                   final shouldLogout = await showLogOutDialog(context);
                   if (shouldLogout) {
@@ -48,6 +80,10 @@ class _NotesViewState extends State<NotesView> {
             },
             itemBuilder: (context) {
               return const [
+                PopupMenuItem(
+                  value: MenuAction.settings,
+                  child: Text('Settings'),
+                ),
                 PopupMenuItem(value: MenuAction.logout, child: Text('Logout')),
               ];
             },
@@ -55,7 +91,7 @@ class _NotesViewState extends State<NotesView> {
         ],
       ),
       body: StreamBuilder(
-        stream: _notesService.allNotes(ownerUserId: userId),
+        stream: _allNotes,
         builder: (context, snapshot) {
           switch (snapshot.connectionState) {
             case ConnectionState.waiting:
@@ -64,6 +100,7 @@ class _NotesViewState extends State<NotesView> {
                 final allNotes = snapshot.data as Iterable<CloudNote>;
                 return NotesListView(
                   notes: allNotes,
+                  isGridView: _isGridView,
                   onDeleteNote: (note) async {
                     await _notesService.deleteNote(documentId: note.documentId);
                   },

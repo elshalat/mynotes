@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:mynotes/services/auth/auth_service.dart';
 import 'package:mynotes/services/cloud/cloud_note.dart';
+import 'package:mynotes/services/cloud/cloud_storage_exceptions.dart';
 import 'package:mynotes/services/cloud/firebase_cloud_storage.dart';
 import 'package:mynotes/utilities/dialogs/cannot_share_empty_note_dialog.dart';
+import 'package:mynotes/utilities/dialogs/error_dialog.dart';
+import 'package:mynotes/utilities/dialogs/generic_dialog.dart';
 import 'package:mynotes/utilities/generics/get_arguments.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mynotes/widgets/my_notes_app_bar.dart';
@@ -20,6 +23,8 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
   late final TextEditingController _textController;
   late Future<CloudNote> _noteFuture;
   bool _hasInitializedNote = false;
+  bool _isNewNote = false;
+  String _originalText = '';
 
   @override
   void initState() {
@@ -55,6 +60,7 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
     final widgetNote = context.getArgument<CloudNote>();
     if (widgetNote != null) {
       _note = widgetNote;
+      _originalText = widgetNote.text;
       _textController.text = widgetNote.text;
       return widgetNote;
     }
@@ -66,7 +72,55 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
     final userId = currentUser.id;
     final newNote = await _notesService.createNewNote(ownerUserId: userId);
     _note = newNote;
+    _isNewNote = true;
+    _originalText = newNote.text;
     return newNote;
+  }
+
+  Future<void> _discardChanges() async {
+    if (_textController.text != _originalText) {
+      final shouldDiscard = await showGenericDialog<bool>(
+        context: context,
+        title: 'Discard changes?',
+        content: 'Your changes to this note will be removed.',
+        optionsBuilder: () => {'Cancel': false, 'Discard': true},
+      );
+      if (shouldDiscard != true || !mounted) {
+        return;
+      }
+    }
+
+    final note = _note ?? await _noteFuture;
+    if (!mounted) {
+      return;
+    }
+
+    _textController.removeListener(_textControllerListener);
+    try {
+      if (_isNewNote) {
+        await _notesService.deleteNote(documentId: note.documentId);
+      } else {
+        await _notesService.updateNote(
+          documentId: note.documentId,
+          text: _originalText,
+        );
+      }
+      if (!mounted) {
+        return;
+      }
+      _note = null;
+      Navigator.of(context).pop();
+    } on CouldNotDeleteNoteException {
+      if (mounted) {
+        _setupTextControllerListener();
+        await showErrorDialog(context, 'Could not discard this note.');
+      }
+    } on CouldNotUpdateNoteException {
+      if (mounted) {
+        _setupTextControllerListener();
+        await showErrorDialog(context, 'Could not discard this note.');
+      }
+    }
   }
 
   void _deleteNoteIfTextIsEmpty() {
@@ -111,6 +165,11 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
             icon: const Icon(Icons.share),
           ),
           IconButton(
+            onPressed: _discardChanges,
+            icon: const Icon(Icons.close),
+            tooltip: 'Discard',
+          ),
+          IconButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
@@ -124,12 +183,18 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
           switch (snapshot.connectionState) {
             case ConnectionState.done:
               _setupTextControllerListener();
-              return TextField(
-                controller: _textController,
-                keyboardType: TextInputType.multiline,
-                maxLines: null,
-                decoration: const InputDecoration(
-                  hintText: 'Start typing your note...',
+              return Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: TextField(
+                  controller: _textController,
+                  keyboardType: TextInputType.multiline,
+                  maxLines: null,
+                  expands: true,
+                  textAlignVertical: TextAlignVertical.top,
+                  decoration: const InputDecoration(
+                    hintText: 'Start typing your note...',
+                    border: InputBorder.none,
+                  ),
                 ),
               );
             default:

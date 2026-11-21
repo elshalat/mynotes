@@ -16,37 +16,64 @@ import 'package:mynotes/views/verify_email_view.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(
-    MaterialApp(
-      title: 'MyNotes',
-      theme: ThemeData(
-        primarySwatch: Colors.deepPurple,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.deepPurple,
-          foregroundColor: Colors.white,
-          elevation: 4,
-          shadowColor: Colors.black54,
-          titleTextStyle: TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w500,
-          ),
-          iconTheme: IconThemeData(color: Colors.white),
-        ),
+  runApp(const MyNotesApp());
+}
+
+class MyNotesApp extends StatefulWidget {
+  const MyNotesApp({super.key});
+
+  @override
+  State<MyNotesApp> createState() => _MyNotesAppState();
+}
+
+class _MyNotesAppState extends State<MyNotesApp> {
+  ThemeMode _themeMode = ThemeMode.light;
+
+  void _setThemeMode(ThemeMode themeMode) {
+    setState(() {
+      _themeMode = themeMode;
+    });
+  }
+
+  ThemeData _themeFor(Brightness brightness) => ThemeData(
+    primarySwatch: Colors.deepPurple,
+    brightness: brightness,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.deepPurple,
+      foregroundColor: Colors.white,
+      elevation: 4,
+      shadowColor: Colors.black54,
+      titleTextStyle: TextStyle(
+        color: Colors.white,
+        fontSize: 20,
+        fontWeight: FontWeight.w500,
       ),
+      iconTheme: IconThemeData(color: Colors.white),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'MyNotes',
+      theme: _themeFor(Brightness.light),
+      darkTheme: _themeFor(Brightness.dark),
+      themeMode: _themeMode,
       home: BlocProvider<AuthBloc>(
         create: (context) => AuthBloc(FirebaseAuthProvider()),
-        child: const HomePage(),
+        child: HomePage(onThemeModeChanged: _setThemeMode),
       ),
       routes: {
         createUpdateNoteRoute: (context) => const CreateUpdateNoteView(),
       },
-    ),
-  );
+    );
+  }
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+
+  const HomePage({super.key, required this.onThemeModeChanged});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -79,7 +106,7 @@ class _HomePageState extends State<HomePage> {
       },
       builder: (context, state) {
         if (state is AuthStateLoggedIn) {
-          return const NotesView();
+          return NotesView(onThemeModeChanged: widget.onThemeModeChanged);
         } else if (state is AuthStateNeedsVerification) {
           return const VerifyEmailView();
         } else if (state is AuthStateLoggedOut) {

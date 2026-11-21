@@ -171,8 +171,7 @@ class MockAuthProvider implements AuthProvider {
   }
 
   @override
-  Future<void> sendPasswordReset({required String toEmail}) {
-    // TODO: implement sendPasswordReset
-    throw UnimplementedError();
+  Future<void> sendPasswordReset({required String toEmail}) async {
+    if (!isInitialized) throw NotInitializedException();
   }
 }
