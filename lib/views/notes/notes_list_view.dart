@@ -28,7 +28,7 @@ class NotesListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visibleNotes = notes
-        .where((note) => note.text.trim().isNotEmpty)
+        .where((note) => note.hasContent)
         .toList(growable: false);
 
     if (isGridView) {
@@ -57,7 +57,7 @@ class NotesListView extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.topLeft,
                         child: Text(
-                          note.text,
+                          note.previewText,
                           maxLines: 5,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -115,7 +115,7 @@ class NotesListView extends StatelessWidget {
             ),
             onTap: () => onTap(note),
             title: Text(
-              note.text,
+              note.previewText,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(

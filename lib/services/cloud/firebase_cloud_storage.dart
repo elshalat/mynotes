@@ -2,12 +2,21 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mynotes/services/cloud/cloud_note.dart';
 import 'package:mynotes/services/cloud/cloud_storage_constants.dart';
 import 'package:mynotes/services/cloud/cloud_storage_exceptions.dart';
+import 'package:mynotes/services/cloud/note_image_storage.dart';
 
 class FirebaseCloudStorage {
   final notes = FirebaseFirestore.instance.collection('notes');
 
-  Future<void> deleteNote({required String documentId}) async {
+  Future<void> deleteNote({
+    required String documentId,
+    Iterable<String> imageUrls = const [],
+  }) async {
     try {
+      await Future.wait(
+        imageUrls.map((url) async {
+          await NoteImageStorage().delete(url);
+        }),
+      );
       await notes.doc(documentId).delete();
     } catch (e) {
       throw CouldNotDeleteNoteException();
@@ -17,9 +26,13 @@ class FirebaseCloudStorage {
   Future<void> updateNote({
     required String documentId,
     required String text,
+    required List<dynamic>? content,
   }) async {
     try {
-      await notes.doc(documentId).update({textFieldName: text});
+      await notes.doc(documentId).update({
+        textFieldName: text,
+        contentFieldName: content ?? FieldValue.delete(),
+      });
     } catch (e) {
       throw CouldNotUpdateNoteException();
     }

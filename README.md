@@ -30,4 +30,3 @@ MyNotes is a cross-platform Flutter application for creating, editing, deleting,
 ## Architecture
 
 The project uses a layered architecture with feature-oriented folders and BLoC-based state management.
-

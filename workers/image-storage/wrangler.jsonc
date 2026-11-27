@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mynotes-image-storage",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-23",
+  "workers_dev": true,
+  "vars": {
+    "FIREBASE_PROJECT_ID": "moongrave-9ca4e"
+  },
+  "r2_buckets": [
+    {
+      "binding": "MYNOTES_MEDIA",
+      "bucket_name": "mynotes-media"
+    }
+  ]
+}

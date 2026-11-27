@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_quill/flutter_quill.dart'
+    show FlutterQuillLocalizations;
 import 'package:mynotes/constants/routes.dart';
 import 'package:mynotes/helpers/loading/loading_screen.dart';
 import 'package:mynotes/services/auth/bloc/auth_bloc.dart';
@@ -59,6 +61,7 @@ class _MyNotesAppState extends State<MyNotesApp> {
       theme: _themeFor(Brightness.light),
       darkTheme: _themeFor(Brightness.dark),
       themeMode: _themeMode,
+      localizationsDelegates: FlutterQuillLocalizations.localizationsDelegates,
       home: BlocProvider<AuthBloc>(
         create: (context) => AuthBloc(FirebaseAuthProvider()),
         child: HomePage(onThemeModeChanged: _setThemeMode),

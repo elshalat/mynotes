@@ -102,7 +102,10 @@ class _NotesViewState extends State<NotesView> {
                   notes: allNotes,
                   isGridView: _isGridView,
                   onDeleteNote: (note) async {
-                    await _notesService.deleteNote(documentId: note.documentId);
+                    await _notesService.deleteNote(
+                      documentId: note.documentId,
+                      imageUrls: note.imageUrls,
+                    );
                   },
                   onTap: (note) {
                     Navigator.of(
