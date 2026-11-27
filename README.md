@@ -4,28 +4,23 @@ MyNotes is a cross-platform Flutter application for creating, editing, deleting,
 
 ## Features
 
-- Email and password registration
-- Google sign-in on iOS and Android
-- Login and logout
-- Email verification
-- Password reset
-- Create and edit notes
-- Delete notes
-- Real-time note synchronization
-- Share note content with others
-- Loading overlays and authentication error dialogs
-- Notes isolated by Firebase user ID
+- Register and sign in with email and password, or Google on iOS and Android
+- Email verification and password reset
+- Create, edit, and delete rich-text notes
+- Real-time note synchronization with notes isolated by Firebase user ID
+- Add images to notes; image files are uploaded to Cloudflare R2 through an authenticated Worker
+- Share note content with other apps
+- Light and dark themes, loading states, and user-facing error dialogs
 
 ## Tech Stack
 
 - Flutter and Dart
-- Flutter BLoC
-- Firebase Core
-- Firebase Authentication
-- Cloud Firestore
-- Equatable
-- Flutter Test
-- Integration Test
+- State management: BLoC (`bloc`, `flutter_bloc`)
+- Rich-text editing: Flutter Quill
+- Authentication and data: Firebase Core, Firebase Authentication, Cloud Firestore, Google Sign-In
+- Image storage: Cloudflare Workers and R2; the TypeScript Worker verifies Firebase ID tokens with `jose`
+- Supporting packages: `image_picker`, `http`, `share_plus`, Equatable
+- Testing: Flutter Test and Integration Test
 
 ## Architecture
 
